@@ -4264,7 +4264,7 @@ name = "ozendb"
 version = "0.4.0"
 dependencies = [
  "argon2",
- "base64 0.22.1",
+ "base64 0.23.1",
  "boa_engine",
  "boa_gc",
  "chacha20poly1305",
