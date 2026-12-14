@@ -11,7 +11,7 @@ vi.mock('../../postgresql/api/queries', () => ({ runQuery, cancelQuery, explainQ
 const pushHistory = vi.fn()
 vi.mock('../api/library', () => ({ pushHistory }))
 
-const { runSql, cancelSql, explainSql, formatSql, endTransaction, abandonTransaction, createSqlRun } = await import('./runSql.js')
+const { runSql, cancelSql, explainSql, formatSql, endTransaction, abandonTransaction, createSqlRun, showResult } = await import('./runSql.js')
 
 const newRun = (over = {}) => ({ ...createSqlRun('postgresql', 'c1'), ...over })
 
@@ -117,6 +117,18 @@ describe('runSql', () => {
     await runSql(t, 'UPDATE t SET a = 1; SELECT 1')
     expect(t.messages.map(m => [m.text, m.ms])).toEqual([['2 rows affected', 3], ['SELECT 1', 5]])
     expect(t.result.rows).toEqual([[1]])
+  })
+
+  it('shows the first result set of the CALL that ends a script', async () => {
+    const statements = [
+      { columns: [], rows: [], truncated: false, elapsedMs: 3, rowsAffected: 2, statement: 0 },
+      { columns: ['Straße ü'], rows: [[1]], truncated: false, elapsedMs: 5, rowsAffected: null, statement: 1 },
+      { columns: ['a.b'], rows: [[2]], truncated: false, elapsedMs: 5, rowsAffected: null, statement: 1 },
+    ]
+    runQuery.mockResolvedValueOnce({ ...statements[1], statements })
+    const t = newRun({ shown: 2 })
+    await runSql(t, 'UPDATE t SET a = 1; CALL p()')
+    expect(t.shown).toBe(1)
   })
 
   it('cancels the run in flight by its id, and does nothing once it has ended', async () => {
@@ -284,5 +296,14 @@ describe('Manual transactions', () => {
     const txId = t.txId
     expect(await abandonTransaction(t)).toBe(true)
     expect(rollbackTransaction).toHaveBeenCalledWith(txId)
+  })
+})
+
+describe('showResult', () => {
+  it('shows another result of the run with nothing selected in it', () => {
+    const t = newRun({ shown: 0 })
+    t.selection.selectedRow = 3
+    showResult(t, 2)
+    expect([t.shown, t.selection.selectedRow]).toEqual([2, -1])
   })
 })

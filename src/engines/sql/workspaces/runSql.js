@@ -1,6 +1,7 @@
 import { engineOf } from '../../index.js'
 import { errMessage } from '../../../utils/errors'
 import { createSelection } from '../../../composables/useRowSelection'
+import { mainResult } from './resultSets.js'
 
 // A SQL editor's runs against one connection, through its engine's commands
 // (engineOf(run).sql.api): the last result, a line per run, the plan Explain found, and
@@ -11,7 +12,7 @@ import { createSelection } from '../../../composables/useRowSelection'
 export function createSqlRun(engine, connectionId, database = null) {
   return {
     engine, connectionId, database,
-    result: null, error: null, running: false, runId: null, messages: [],
+    result: null, shown: 0, error: null, running: false, runId: null, messages: [],
     txn: 'auto', txId: null,
     plan: null, planError: null, explaining: false, explainId: null,
     selection: createSelection(),
@@ -34,6 +35,7 @@ export async function runSql(run, sql) {
   try {
     if (run.txn === 'manual' && !run.txId) await begin(run)
     run.result = await apiOf(run).runQuery(run.connectionId, sql, run.runId, run.txId ?? null, run.database)
+    run.shown = mainResult(run.result)
     // A script answers with its last statement's result, and each statement's in `statements`.
     for (const done of run.result.statements ?? [run.result]) log(run, true, outcome(done), done.elapsedMs)
     apiOf(run).pushHistory(run.connectionId, sql).catch(() => {})
@@ -46,6 +48,12 @@ export async function runSql(run, sql) {
     run.runId = null
     run.selection = createSelection()
   }
+}
+
+// Puts another of the run's results (resultSets.js) in the grid, with nothing selected.
+export function showResult(run, index) {
+  run.shown = index
+  run.selection = createSelection()
 }
 
 async function begin(run) {
