@@ -163,3 +163,10 @@ async fn a_server_nobody_answers_at_is_unreachable() {
         _ => panic!("expected the server to be unreachable"),
     }
 }
+
+#[test]
+fn the_client_leaves_rustls_a_provider_preferring_post_quantum_key_exchange() {
+    client().unwrap();
+    let first = rustls::crypto::CryptoProvider::get_default().unwrap().kx_groups[0].name();
+    assert_eq!(first, rustls::NamedGroup::X25519MLKEM768, "the installed rustls provider does not put X25519MLKEM768 first");
+}
