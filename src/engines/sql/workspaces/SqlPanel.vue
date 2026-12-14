@@ -4,6 +4,7 @@ import { EditorView, keymap } from '@codemirror/view'
 import { Prec } from '@codemirror/state'
 import BaseButton from '../../../components/base/BaseButton.vue'
 import BaseIcon from '../../../components/base/BaseIcon.vue'
+import BaseSelect from '../../../components/base/BaseSelect.vue'
 import CodeEditor from '../../../components/base/CodeEditor.vue'
 import Resizer from '../../../components/base/Resizer.vue'
 import SegmentedControl from '../../../components/base/SegmentedControl.vue'
@@ -12,7 +13,8 @@ import TabStrip from '../../../components/base/TabStrip.vue'
 import SqlMessages from './SqlMessages.vue'
 import SqlResultGrid from './SqlResultGrid.vue'
 import { resultColumns } from './resultColumns.js'
-import { runSql, cancelSql, explainSql, formatSql, outcome, endTransaction } from './runSql.js'
+import { runSql, cancelSql, explainSql, formatSql, outcome, endTransaction, showResult } from './runSql.js'
+import { resultsOf, resultChoices } from './resultSets.js'
 import { showToast } from '../../../stores/toast'
 import SqlPlan from './SqlPlan.vue'
 import SqlQueryLibrary from './SqlQueryLibrary.vue'
@@ -45,7 +47,10 @@ const txnOptions = computed(() => {
   ]
 })
 
-const columns = computed(() => props.run.result && resultColumns(props.run.result.columns))
+// The result the grid shows: the run's main one, or whichever of its others was picked.
+const shown = computed(() => props.run.result && (resultsOf(props.run.result)[props.run.shown] ?? props.run.result))
+const choices = computed(() => (props.run.result ? resultChoices(props.run.result) : []))
+const columns = computed(() => shown.value && resultColumns(shown.value.columns))
 
 const editor = ref(null)
 const editorHeight = ref(180)
@@ -88,13 +93,13 @@ const editorExtensions = [
 ]
 
 const rtabs = computed(() => [
-  { value: 'Result', label: 'Result', count: props.run.result?.rows.length },
+  { value: 'Result', label: 'Result', count: shown.value?.rows.length },
   { value: 'Messages', label: 'Messages', count: props.run.messages.length },
   { value: 'Explain', label: 'Explain' },
 ])
 
 const summary = computed(() => {
-  const r = props.run.result
+  const r = shown.value
   if (!r) return 'No results'
   if (r.rowsAffected != null) return outcome(r)
   const rows = `${r.rows.length} row${r.rows.length === 1 ? '' : 's'}`
@@ -139,16 +144,17 @@ const summary = computed(() => {
 
     <div class="rtabs">
       <TabStrip v-model="rtab" :options="rtabs" />
+      <BaseSelect v-if="rtab === 'Result' && choices.length > 1" class="result-pick" size="sm" variant="ghost" :model-value="run.shown" :options="choices" @update:model-value="showResult(run, $event)" />
     </div>
     <div class="sql-results">
       <SqlMessages v-if="rtab === 'Messages'" :messages="run.messages" />
       <SqlPlan v-else-if="rtab === 'Explain'" :engine="run.engine" :plan="run.plan ?? null" :error="run.planError ?? null" :explaining="!!run.explaining" />
       <StateMessage v-else-if="run.error" mode="error" :message="run.error" />
       <StateMessage v-else-if="run.running && !run.result" mode="loading" />
-      <template v-else-if="run.result">
-        <StateMessage v-if="run.result.rowsAffected != null" mode="empty" :label="outcome(run.result)" />
-        <StateMessage v-else-if="!run.result.rows.length" mode="empty" label="The query returned no rows" />
-        <SqlResultGrid v-else :columns="columns.keys" :column-info="columns.info" :rows="run.result.rows" :selection="run.selection" />
+      <template v-else-if="shown">
+        <StateMessage v-if="shown.rowsAffected != null" mode="empty" :label="outcome(shown)" />
+        <StateMessage v-else-if="!shown.rows.length" mode="empty" label="The query returned no rows" />
+        <SqlResultGrid v-else :columns="columns.keys" :column-info="columns.info" :rows="shown.rows" :selection="run.selection" />
       </template>
       <StateMessage v-else mode="empty" label="Run a query to see its results (⌘↵)" />
     </div>
@@ -165,7 +171,7 @@ const summary = computed(() => {
 
     <div class="sql-footer">
       <span>{{ summary }}</span>
-      <span v-if="run.result" class="fitem"><BaseIcon name="clock" :size="14" /> {{ run.result.elapsedMs }} ms</span>
+      <span v-if="shown" class="fitem"><BaseIcon name="clock" :size="14" /> {{ shown.elapsedMs }} ms</span>
       <span v-if="run.txId" class="fitem txn-open">● Transaction open</span>
       <span v-else>{{ run.txn === 'manual' ? 'Manual' : 'Auto-commit' }}</span>
       <FlexSpacer />
@@ -181,7 +187,8 @@ const summary = computed(() => {
 <style scoped>
 .sql-sql { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .sql-editor { flex: none; }
-.rtabs { display: flex; flex: none; border-bottom: 1px solid var(--border); }
+.rtabs { display: flex; align-items: center; flex: none; border-bottom: 1px solid var(--border); }
+.result-pick { margin-left: auto; margin-right: 8px; }
 .sql-results { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .sql-footer {
   display: flex; align-items: center; gap: 16px; flex: none;
