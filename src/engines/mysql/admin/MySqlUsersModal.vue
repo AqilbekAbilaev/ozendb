@@ -1,4 +1,5 @@
 <script setup>
+import { engineLabel } from '../../../data/connectionOptions.js'
 import { ref, computed, watch, onMounted } from 'vue'
 import { users as listUsers, createUser, dropUser, grants as listGrants } from '../api/admin'
 import { errText, errCode } from '../../../utils/errors'
@@ -68,13 +69,13 @@ watch(selected, loadGrants)
 
 // The Grants window sits over this one; what it changes shows here as soon as it applies.
 function openGrants(account) {
-  const { connId, connName } = props.target
-  openModal('mysqlGrants', { connId, connName, user: account.user, host: account.host },
+  const { connId, connName, engine } = props.target
+  openModal('mysqlGrants', { connId, connName, engine, user: account.user, host: account.host },
     { on: { changed: () => loadGrants(selected.value) } })
 }
 
 const shown = computed(() => matchUsers(all.value, filters.value))
-const dropCheck = computed(() => (selected.value ? canDropUser(selected.value) : { ok: false }))
+const dropCheck = computed(() => (selected.value ? canDropUser(selected.value, props.target.engine) : { ok: false }))
 
 async function save() {
   if (saving.value) return
@@ -118,7 +119,7 @@ async function confirmDrop() {
       <template v-else>
         <div class="mu-bar">
           <BaseInput v-model="filters.search" placeholder="Search an account by user or host…" class="mu-search" />
-          <BaseButton bordered :active="filters.showSystem" title="MySQL's own reserved accounts" @click="filters.showSystem = !filters.showSystem">
+          <BaseButton bordered :active="filters.showSystem" :title="`${engineLabel(target.engine)}'s own reserved accounts`" @click="filters.showSystem = !filters.showSystem">
             System
           </BaseButton>
           <FlexSpacer />

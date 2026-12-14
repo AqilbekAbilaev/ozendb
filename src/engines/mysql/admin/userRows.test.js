@@ -41,11 +41,15 @@ describe('matchUsers', () => {
 
 describe('canDropUser', () => {
   it('refuses MySQL\'s own accounts and the one this connection signed in as', () => {
-    expect(canDropUser(USERS[2])).toEqual({ ok: false, reason: 'MySQL reserves this account.' })
-    expect(canDropUser(USERS[3])).toEqual({ ok: false, reason: 'You are connected as this account.' })
+    expect(canDropUser(USERS[2], 'mysql')).toEqual({ ok: false, reason: 'MySQL reserves this account.' })
+    expect(canDropUser(USERS[3], 'mysql')).toEqual({ ok: false, reason: 'You are connected as this account.' })
+  })
+
+  it('names MariaDB as the owner of its own accounts', () => {
+    expect(canDropUser(user({ user: 'mariadb.sys', host: 'localhost', system: true }), 'mariadb')).toEqual({ ok: false, reason: 'MariaDB reserves this account.' })
   })
 
   it('leaves any other account to the server to refuse', () => {
-    expect(canDropUser(USERS[1])).toEqual({ ok: true })
+    expect(canDropUser(USERS[1], 'mariadb')).toEqual({ ok: true })
   })
 })

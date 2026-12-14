@@ -81,7 +81,7 @@ function openLink(url) { openUrl(url).catch(() => showToast('Could not open link
 <template>
   <div class="quickstart">
     <h1>Welcome to OzenDB</h1>
-    <p class="lead">The cross-database workspace. MongoDB today — PostgreSQL, MySQL and more on the roadmap.</p>
+    <p class="lead">The cross-database workspace for MongoDB, PostgreSQL, MySQL and MariaDB.</p>
 
     <div class="qs-cols">
       <!-- Left column -->
