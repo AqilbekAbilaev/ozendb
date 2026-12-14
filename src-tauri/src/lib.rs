@@ -85,6 +85,7 @@ pub fn run() {
         error_log::record("panic", &info.to_string());
         default_hook(info);
     }));
+    sync::http::install_provider();
 
     tauri::Builder::default()
         .setup(|app| {

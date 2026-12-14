@@ -163,3 +163,10 @@ async fn a_server_nobody_answers_at_is_unreachable() {
         _ => panic!("expected the server to be unreachable"),
     }
 }
+
+#[test]
+fn the_client_leaves_rustls_a_provider_offering_post_quantum_key_exchange() {
+    client().unwrap();
+    let offered = rustls::crypto::CryptoProvider::get_default().unwrap().kx_groups.iter().any(|group| group.name() == rustls::NamedGroup::X25519MLKEM768);
+    assert!(offered, "the installed rustls provider does not offer X25519MLKEM768");
+}

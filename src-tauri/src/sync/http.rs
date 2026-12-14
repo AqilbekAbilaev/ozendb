@@ -15,14 +15,17 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 // For the whole request, so a stalled transfer fails too. An upload can be about 2.5 MB.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
 
+/// Makes aws-lc-rs rustls's process-wide crypto provider, for its post-quantum key
+/// exchange (#532). `rustls-no-provider` leaves the provider to the app, and reqwest
+/// panics without one. The updater installs ring when it finds none, so the app calls
+/// this at startup; once one is installed, a second install is refused and ignored.
+pub fn install_provider() {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+}
+
 /// The HTTPS client the sync server is reached with.
 pub fn client() -> Result<reqwest::Client, AppError> {
-    // `rustls-no-provider` leaves the crypto provider to the app, and reqwest panics
-    // without one. It is process-wide, and the updater installs ring the same way, so
-    // whichever comes first wins and the other's "already installed" is ignored.
-    if rustls::crypto::CryptoProvider::get_default().is_none() {
-        let _ = rustls::crypto::ring::default_provider().install_default();
-    }
+    install_provider();
     reqwest::Client::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(REQUEST_TIMEOUT)
