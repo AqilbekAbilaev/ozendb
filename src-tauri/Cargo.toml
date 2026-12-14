@@ -120,7 +120,7 @@ sha2 = "0.11"
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json"] }
 # Named directly only to install aws-lc-rs as rustls's process-wide provider, for its
 # post-quantum key exchange (#532; see `sync::http::install_provider`).
-rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum"] }
 
 # keyring needs a per-platform backend feature; without one it silently uses an
 # in-memory mock store that loses every password when the app exits (which made
