@@ -134,52 +134,19 @@ fn edit_clipboard_items(app: &AppHandle) -> tauri::Result<Vec<PredefinedMenuItem
 // name): About, Preferences…, Services, Hide/Hide Others/Show All, Quit.
 #[cfg(target_os = "macos")]
 fn build_app_menu(app: &AppHandle) -> tauri::Result<Submenu<Wry>> {
-    let about = match PredefinedMenuItem::about(app, None, None) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
-    let separator_about = match PredefinedMenuItem::separator(app) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
+    let about = PredefinedMenuItem::about(app, None, None)?;
+    let separator_about = PredefinedMenuItem::separator(app)?;
     // Same id as the Edit item so it routes to the same handler; no accelerator
     // here to avoid registering the combo twice.
-    let preferences = match MenuItem::with_id(app, "edit:preferences", "Preferences…", true, None::<&str>) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
-    let separator_prefs = match PredefinedMenuItem::separator(app) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
-    let services = match PredefinedMenuItem::services(app, None) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
-    let separator_services = match PredefinedMenuItem::separator(app) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
-    let hide = match PredefinedMenuItem::hide(app, None) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
-    let hide_others = match PredefinedMenuItem::hide_others(app, None) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
-    let show_all = match PredefinedMenuItem::show_all(app, None) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
-    let separator_quit = match PredefinedMenuItem::separator(app) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
-    let quit = match PredefinedMenuItem::quit(app, None) {
-        Ok(val) => val,
-        Err(e) => return Err(e),
-    };
+    let preferences = MenuItem::with_id(app, "edit:preferences", "Preferences…", true, None::<&str>)?;
+    let separator_prefs = PredefinedMenuItem::separator(app)?;
+    let services = PredefinedMenuItem::services(app, None)?;
+    let separator_services = PredefinedMenuItem::separator(app)?;
+    let hide = PredefinedMenuItem::hide(app, None)?;
+    let hide_others = PredefinedMenuItem::hide_others(app, None)?;
+    let show_all = PredefinedMenuItem::show_all(app, None)?;
+    let separator_quit = PredefinedMenuItem::separator(app)?;
+    let quit = PredefinedMenuItem::quit(app, None)?;
     Submenu::with_items(
         app,
         "OzenDB",
@@ -213,14 +180,8 @@ pub fn build(
 
     #[cfg(target_os = "macos")]
     {
-        let app_menu = match build_app_menu(app) {
-            Ok(val) => val,
-            Err(e) => return Err(e),
-        };
-        match menu.append(&app_menu) {
-            Ok(val) => val,
-            Err(e) => return Err(e),
-        };
+        let app_menu = build_app_menu(app)?;
+        menu.append(&app_menu)?;
     }
 
     for (name, specs) in menus_for(scope).iter() {
