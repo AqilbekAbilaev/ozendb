@@ -1,4 +1,5 @@
 <script setup>
+import { engineLabel } from '../../../data/connectionOptions.js'
 import { computed, watch } from 'vue'
 import BaseIcon from '../../../components/base/BaseIcon.vue'
 import { useMySqlTree, visibleDatabases } from './useMySqlTree.js'
@@ -124,7 +125,7 @@ function onContext(e, level, label, database, name = null, kind = 'table') {
           <span
             v-if="table.estimatedRows != null"
             class="cnt"
-            :title="`About ${table.estimatedRows.toLocaleString()} rows (MySQL's estimate, which for InnoDB can be far off)`"
+            :title="`About ${table.estimatedRows.toLocaleString()} rows (${engineLabel(conn.engine)}'s estimate, which for InnoDB can be far off)`"
           >{{ formatCompact(table.estimatedRows) }}</span>
         </div>
         <div v-if="tableError(database.name, table.name)" class="tnode err-node" style="padding-left: 66px">
@@ -178,7 +179,7 @@ function onContext(e, level, label, database, name = null, kind = 'table') {
   <div v-if="systemCount" class="tnode" style="padding-left: 21px" @click="toggleSystem">
     <span class="tw empty"><BaseIcon name="caret" :size="12" /></span>
     <span class="ti"><BaseIcon :name="showSystem ? 'eye' : 'eyeOff'" :size="14" /></span>
-    <span class="tt" style="color:var(--text-faint)">{{ showSystem ? 'Hide' : 'Show' }} MySQL's own databases</span>
+    <span class="tt" style="color:var(--text-faint)">{{ showSystem ? 'Hide' : 'Show' }} {{ engineLabel(conn.engine) }}'s own databases</span>
     <span class="cnt">({{ systemCount }})</span>
   </div>
 </template>

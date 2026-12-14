@@ -1,4 +1,5 @@
 <script setup>
+import { engineLabel } from '../../../data/connectionOptions.js'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { processes as listProcesses, killQuery, killConnection } from '../api/admin'
 import { errText, errCode } from '../../../utils/errors'
@@ -124,7 +125,7 @@ async function kill(process, what) {
           </tbody>
         </table>
 
-        <HintText dim>Without the PROCESS privilege, MySQL lists only this login's own connections.</HintText>
+        <HintText dim>Without the PROCESS privilege, {{ engineLabel(target.engine) }} lists only this login's own connections.</HintText>
 
         <!-- Closing a connection rolls back its transaction and disconnects the client, so
              it asks first; stopping a statement doesn't, being recoverable. -->

@@ -1,4 +1,5 @@
 <script setup>
+import { engineLabel } from '../../../data/connectionOptions.js'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { grants as listGrants, grantPrivileges, revokePrivileges } from '../api/admin'
 import { GRANT_LEVELS, privilegesFor, privilegeChange } from './grantRows'
@@ -18,7 +19,7 @@ import HintText from '../../../components/base/HintText.vue'
 // Grant or revoke one account's privileges on the server, a database or a table, under
 // what it holds now as SHOW GRANTS states it. Opened from the Users modal's detail panel.
 const props = defineProps({
-  target: { type: Object, required: true },  // { connId, connName, user, host }
+  target: { type: Object, required: true },  // { connId, connName, engine, user, host }
 })
 const emit = defineEmits(['close', 'changed'])
 
@@ -91,7 +92,7 @@ async function apply(call, done) {
         <FieldError :text="actionError" spaced />
       </div>
 
-      <HintText dim>What this account holds now, as MySQL states it — roles and column grants included.</HintText>
+      <HintText dim>What this account holds now, as {{ engineLabel(target.engine) }} states it — roles and column grants included.</HintText>
 
       <StateMessage v-if="loading" mode="loading" label="Loading grants…" />
       <StateMessage v-else-if="error" mode="error" :message="error" :code="errorCode" />
