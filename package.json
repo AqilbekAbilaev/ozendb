@@ -33,7 +33,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
     "@lezer/highlight": "^1.2.5",
-    "@mongodb-js/shell-bson-parser": "^1.6.3",
+    "@mongodb-js/shell-bson-parser": "^2.2.4",
     "@tanstack/vue-virtual": "^3.13.58",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2.9.0",
