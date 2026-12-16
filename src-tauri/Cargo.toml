@@ -72,7 +72,7 @@ boa_gc = "0.22"
 # Streaming JSON pull-parser used by the collection importer to read a top-level
 # JSON array element-by-element (bounded memory), instead of loading the whole
 # file. The `serde` feature lets each element deserialize straight into a value.
-struson = { version = "0.7", features = ["serde"] }
+struson = { version = "0.8", features = ["serde"] }
 # Pure-Rust .xlsx writer for the "Export to Excel" format. No C deps; the workbook
 # is assembled in memory then saved, so xlsx exports are bounded by the row limit
 # (CSV/JSON remain the streaming path for very large collections).
